@@ -1,0 +1,238 @@
+@settings(defaultLengthUnit = mm, experimentalFeatures = allow)
+
+outerSize = 300
+boxHeight = 150
+wallThickness = 20
+innerSize = outerSize - 2 * wallThickness
+
+fanSize = 120
+fanThickness = 25
+fanThroughDiameter = 110
+fanCenterOffset = 65
+fanBoltDiameter = 4
+fanBoltPitch = 105
+
+grillSize = 260
+grillThickness = 3
+slotWidth = 8
+slotLength = 60
+slotGap = 20
+slotPitchX = slotWidth + slotGap
+slotPitchY = slotLength + slotGap
+slotColumns = floor((grillSize + slotGap) / slotPitchX)
+slotRows = floor((grillSize + slotGap) / slotPitchY)
+
+outerSketch = sketch(on = XY) {
+  outerEdge1 = line(start = [var -149, var -151], end = [var 151, var -149])
+  outerEdge2 = line(start = [var 151, var -149], end = [var 149, var 151])
+  outerEdge3 = line(start = [var 149, var 151], end = [var -151, var 149])
+  outerEdge4 = line(start = [var -151, var 149], end = [var -149, var -151])
+
+  coincident([outerEdge1.end, outerEdge2.start])
+  coincident([outerEdge2.end, outerEdge3.start])
+  coincident([outerEdge3.end, outerEdge4.start])
+  coincident([outerEdge4.end, outerEdge1.start])
+
+  horizontal(outerEdge1)
+  vertical(outerEdge2)
+  horizontal(outerEdge3)
+  vertical(outerEdge4)
+
+  coincident([outerEdge1.start, [-outerSize / 2, -outerSize / 2]])
+  horizontalDistance([outerEdge1.start, outerEdge1.end]) == outerSize
+  verticalDistance([outerEdge1.start, outerEdge4.start]) == outerSize
+}
+outerRegion = region(point = [0, 0], sketch = outerSketch)
+
+innerSketch = sketch(on = XY) {
+  innerEdge1 = line(start = [var -129, var -131], end = [var 131, var -129])
+  innerEdge2 = line(start = [var 131, var -129], end = [var 129, var 131])
+  innerEdge3 = line(start = [var 129, var 131], end = [var -131, var 129])
+  innerEdge4 = line(start = [var -131, var 129], end = [var -129, var -131])
+
+  coincident([innerEdge1.end, innerEdge2.start])
+  coincident([innerEdge2.end, innerEdge3.start])
+  coincident([innerEdge3.end, innerEdge4.start])
+  coincident([innerEdge4.end, innerEdge1.start])
+
+  horizontal(innerEdge1)
+  vertical(innerEdge2)
+  horizontal(innerEdge3)
+  vertical(innerEdge4)
+
+  coincident([innerEdge1.start, [-innerSize / 2, -innerSize / 2]])
+  horizontalDistance([innerEdge1.start, innerEdge1.end]) == innerSize
+  verticalDistance([innerEdge1.start, innerEdge4.start]) == innerSize
+}
+innerRegion = region(point = [0, 0], sketch = innerSketch)
+
+enclosure = subtract(
+  [extrude(outerRegion, length = boxHeight, symmetric = true)],
+  tools = [extrude(innerRegion, length = boxHeight, symmetric = true)],
+)[0]
+
+fanBodySketch = sketch(on = XY) {
+  fanEdge1 = line(start = [var -59, var -61], end = [var 61, var -59])
+  fanEdge2 = line(start = [var 61, var -59], end = [var 59, var 61])
+  fanEdge3 = line(start = [var 59, var 61], end = [var -61, var 59])
+  fanEdge4 = line(start = [var -61, var 59], end = [var -59, var -61])
+
+  coincident([fanEdge1.end, fanEdge2.start])
+  coincident([fanEdge2.end, fanEdge3.start])
+  coincident([fanEdge3.end, fanEdge4.start])
+  coincident([fanEdge4.end, fanEdge1.start])
+
+  horizontal(fanEdge1)
+  vertical(fanEdge2)
+  horizontal(fanEdge3)
+  vertical(fanEdge4)
+
+  coincident([fanEdge1.start, [-fanSize / 2, -fanSize / 2]])
+  horizontalDistance([fanEdge1.start, fanEdge1.end]) == fanSize
+  verticalDistance([fanEdge1.start, fanEdge4.start]) == fanSize
+}
+fanBodyRegion = region(point = [0, 0], sketch = fanBodySketch)
+
+fanCoreHoleSketch = sketch(on = XY) {
+  fanCoreHole = circle(start = [var 56, var 1], center = [var 0, var 0])
+  coincident([fanCoreHole.center, ORIGIN])
+  diameter(fanCoreHole) == fanThroughDiameter
+}
+fanCoreHoleRegion = region(segments = [fanCoreHoleSketch.fanCoreHole])
+
+halfFanBoltPitch = fanBoltPitch / 2
+fanBoltSketch = sketch(on = XY) {
+  fanBolt1 = circle(start = [var -49, var -52], center = [var -52, var -53])
+  fanBolt2 = circle(start = [var 55, var -52], center = [var 53, var -53])
+  fanBolt3 = circle(start = [var 55, var 53], center = [var 53, var 52])
+  fanBolt4 = circle(start = [var -49, var 53], center = [var -52, var 52])
+
+  coincident([fanBolt1.center, [-halfFanBoltPitch, -halfFanBoltPitch]])
+  coincident([fanBolt2.center, [halfFanBoltPitch, -halfFanBoltPitch]])
+  coincident([fanBolt3.center, [halfFanBoltPitch, halfFanBoltPitch]])
+  coincident([fanBolt4.center, [-halfFanBoltPitch, halfFanBoltPitch]])
+
+  diameter(fanBolt1) == fanBoltDiameter
+  diameter(fanBolt2) == fanBoltDiameter
+  diameter(fanBolt3) == fanBoltDiameter
+  diameter(fanBolt4) == fanBoltDiameter
+}
+fanBoltRegion1 = region(segments = [fanBoltSketch.fanBolt1])
+fanBoltRegion2 = region(segments = [fanBoltSketch.fanBolt2])
+fanBoltRegion3 = region(segments = [fanBoltSketch.fanBolt3])
+fanBoltRegion4 = region(segments = [fanBoltSketch.fanBolt4])
+
+fanUnit = subtract(
+  [
+    subtract(
+      [extrude(fanBodyRegion, length = fanThickness, symmetric = true)],
+      tools = [extrude(fanCoreHoleRegion, length = fanThickness + 2, symmetric = true)],
+    )[0]
+  ],
+  tools = extrude(
+    [
+      fanBoltRegion1,
+      fanBoltRegion2,
+      fanBoltRegion3,
+      fanBoltRegion4
+    ],
+    length = fanThickness + 2,
+    symmetric = true,
+  ),
+)[0]
+
+fanUnitAtFace = translate(
+  fanUnit,
+  z = boxHeight / 2 - fanThickness / 2,
+  global = true,
+)
+
+fanCenters = [
+  [fanCenterOffset, fanCenterOffset],
+  [fanCenterOffset, -fanCenterOffset],
+  [-fanCenterOffset, fanCenterOffset],
+  [-fanCenterOffset, -fanCenterOffset]
+]
+
+fans = map(
+  fanCenters,
+  f = fn(@center) {
+    return clone(fanUnitAtFace)
+      |> translate(x = center[0], y = center[1], global = true)
+  },
+)
+
+grillSketch = sketch(on = XY) {
+  grillEdge1 = line(start = [var -129, var -131], end = [var 131, var -129])
+  grillEdge2 = line(start = [var 131, var -129], end = [var 129, var 131])
+  grillEdge3 = line(start = [var 129, var 131], end = [var -131, var 129])
+  grillEdge4 = line(start = [var -131, var 129], end = [var -129, var -131])
+
+  coincident([grillEdge1.end, grillEdge2.start])
+  coincident([grillEdge2.end, grillEdge3.start])
+  coincident([grillEdge3.end, grillEdge4.start])
+  coincident([grillEdge4.end, grillEdge1.start])
+
+  horizontal(grillEdge1)
+  vertical(grillEdge2)
+  horizontal(grillEdge3)
+  vertical(grillEdge4)
+
+  coincident([grillEdge1.start, [-grillSize / 2, -grillSize / 2]])
+  horizontalDistance([grillEdge1.start, grillEdge1.end]) == grillSize
+  verticalDistance([grillEdge1.start, grillEdge4.start]) == grillSize
+}
+grillRegion = region(point = [0, 0], sketch = grillSketch)
+
+grillPlate = translate(
+  extrude(grillRegion, length = grillThickness, symmetric = true),
+  z = boxHeight / 2,
+  global = true,
+)
+
+slotSketch = sketch(on = XY) {
+  slotEdge1 = line(start = [var -3, var -31], end = [var 5, var -29])
+  slotEdge2 = line(start = [var 5, var -29], end = [var 3, var 31])
+  slotEdge3 = line(start = [var 3, var 31], end = [var -5, var 29])
+  slotEdge4 = line(start = [var -5, var 29], end = [var -3, var -31])
+
+  coincident([slotEdge1.end, slotEdge2.start])
+  coincident([slotEdge2.end, slotEdge3.start])
+  coincident([slotEdge3.end, slotEdge4.start])
+  coincident([slotEdge4.end, slotEdge1.start])
+
+  horizontal(slotEdge1)
+  vertical(slotEdge2)
+  horizontal(slotEdge3)
+  vertical(slotEdge4)
+
+  coincident([slotEdge1.start, [-slotWidth / 2, -slotLength / 2]])
+  horizontalDistance([slotEdge1.start, slotEdge1.end]) == slotWidth
+  verticalDistance([slotEdge1.start, slotEdge4.start]) == slotLength
+}
+slotRegion = region(point = [0, 0], sketch = slotSketch)
+
+slotPatternX = patternLinear2d(
+  [slotRegion],
+  instances = slotColumns,
+  distance = slotPitchX,
+  axis = X,
+)
+slotPatternXY = patternLinear2d(
+  slotPatternX,
+  instances = slotRows,
+  distance = slotPitchY,
+  axis = Y,
+)
+
+slotPatternCentered = translate(
+  slotPatternXY,
+  x = -((slotColumns - 1) * slotPitchX) / 2,
+  y = -((slotRows - 1) * slotPitchY) / 2,
+  z = boxHeight / 2,
+  global = true,
+)
+
+slotCutters = extrude(slotPatternCentered, length = grillThickness + 2, symmetric = true)
+
+grill = subtract([grillPlate], tools = slotCutters)[0]

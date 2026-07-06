@@ -22,7 +22,9 @@ This project involved end-to-end design and fabrication of a wind tunnel test ri
 ├── models/
 │   ├── stl/                   # 3D-printable airfoil & stand components
 │   ├── cad/                   # FreeCAD source model
-│   └── dwg/                   # Panel cut templates (contraction/diffuser)
+│   ├── dwg/                   # Panel cut templates (contraction/diffuser)
+│   └── zoo/                   # Zoo Design Studio components (duct sections)
+│       └── kcl-source/        # Parametric KCL source files
 ├── scripts/
 │   └── AEROVIEW_WindTunnel.py # Python script for generating STL geometry
 └── gallery/                   # Build photos and videos
@@ -40,6 +42,22 @@ This project involved end-to-end design and fabrication of a wind tunnel test ri
 | `wind_tunnel_honeycomb_v2.stl` | Honeycomb flow straightener |
 | `AEROVIEW.FCStd` | FreeCAD source assembly |
 | `Contraction_Panel_Fixed.dwg` / `Diffuser_Panel_Fixed.dwg` | Panel cut templates |
+
+### Zoo Design Studio Components (Duct Sections)
+
+Designed parametrically in [Zoo Design Studio](https://zoo.dev) and exported as STL for fabrication/reference. KCL source retained where available for future parametric edits.
+
+| File | Description |
+|---|---|
+| `03_slit_nozzle.stl` | Slit nozzle section |
+| `04_test_section_frame.stl` | Test section frame |
+| `05_diffuser.stl` | Diffuser section |
+| `06_fan_box.stl` | Fan housing/box |
+| `07_wing_mount.stl` | Wing mount fixture |
+| `kcl-source/01_contraction.kcl` | Contraction section (KCL source) |
+| `kcl-source/06_fan_box.kcl` | Fan box (KCL source) |
+
+> Note: the honeycomb flow straightener is represented by `models/stl/wind_tunnel_honeycomb_v2.stl` (a higher-resolution Zoo export of the same part was omitted to keep repo size reasonable).
 
 ## Team
 
